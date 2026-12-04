@@ -8,7 +8,7 @@
 <!--
   TikTok 動画の飛び先 LP「7日チャレンジ」の試作（2026-11-17・TASK-I16-20261117-001〜005）。make_lp.py が作る。手で直さない。
   順 1・2・3・6 は 10/13 の説明ページ、順 5 は本番の診断ページ H の見学の画面から写した。順 4 は新しく書いた。
-  実機用（社内確認・ポイント値引きの版）：/banner/demo/lp7pt/・LINE の版。② で LINE（@543twrrj）へ本当に進む（年代の入った文が入力ずみ）・ストアの URL は入れない・記録は /mm/track へ送る（v=lp7pt-20261204・LINE へ進んだら lp_line・sid は mtrlp_sid・ここでは 9909 で始まる社内テストの印）・Clarity は入れていない。お客様への入口にはつながない。
+  実機用（社内確認・ポイント値引きの版）：/banner/demo/lp7pt/・LINE の版。② で LINE（@543twrrj）へ本当に進む（年代の入った文が入力ずみ）・ストアの URL は入れない・記録は /mm/track へ送る（v=lp7pt-20261204b・LINE へ進んだら lp_line・sid は mtrlp_sid・ここでは 9909 で始まる社内テストの印）・Clarity は入れていない。お客様への入口にはつながない。
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -319,10 +319,19 @@ body{padding-bottom:0}
 .cp .use .ub b.red{color:var(--red);font-size:21px}
 .cp .use .us{margin-top:4px;font-size:13px;font-weight:700;line-height:1.45}
 .cp .use .us+.us{margin-top:0}
+/* -002：使い道の例の 1 行（少し小さめ）と、一番上の動画（横幅いっぱい・9:16・高さは画面の 70% まで。広い画面では真ん中） */
+.cp .use .ue{margin-top:6px;font-size:14px;font-weight:700;line-height:1.55}
+.cp .use .ue b{font-size:15px;font-weight:900;color:var(--ink)}
+.cp .use .ue b.org{color:var(--org)}
+.cp .use .ue b.red{color:var(--red);font-size:17px}
+.lpv{display:block;flex:none;width:min(100%,calc(70vh * 9 / 16));width:min(100%,calc(70svh * 9 / 16));margin:0 auto;aspect-ratio:9/16}
+.lpv video{display:block;width:100%;height:100%;object-fit:cover;background:#fdfdfd}
 
 </style>
 </head>
 <body>
+<!-- 一番上：キャンペーンの中身の動画（15 秒・縦・音なし。ポイント値引きの版だけ。TASK-I16-20261204-002） -->
+<div class="lpv"><video id="lpv" autoplay muted loop playsinline preload="metadata" poster="img/lp_top_poster_20261204.webp" aria-label="1日1回、目のゲーム。7日つづけて、LINE で送るだけ。ふくふく本舗で使える1000ポイント。たとえば、アサイベリー プラチナアイの初回にも。初回にも使ったら、なんと、半額の半額"><source src="img/lp_top_20261204.webm" type="video/webm"><source src="img/lp_top_20261204.mp4" type="video/mp4"></video></div>
 <!-- 順 1 -->
 <div class="cp" id="s1">
 <div class="top">
@@ -345,7 +354,8 @@ body{padding-bottom:0}
 <!-- 新しい区画：ポイントの使い道（ポイント値引きの版だけ） -->
 <div class="use">
   <h2><img src="img/coin.webp" alt="">1000ポイントの使い道</h2>
-  <p class="ub">アサイベリー プラチナアイ　初回 <b class="nw">2,300円</b>（税込）が、<b class="org nw">1000ポイント</b>で <b class="red nw">1,300円</b>に</p>
+  <p class="ub">ふくふく本舗の、<b>初回のお買い物</b>なら、どの商品にも使えます</p>
+  <p class="ue">たとえば、アサイベリー プラチナアイ　初回 <b class="nw">2,300円</b>（税込）が、<b class="org nw">1000ポイント</b>で <b class="red nw">1,300円</b>に</p>
   <p class="us">定期コースの初回にも使えます</p>
   <p class="us">送料無料</p>
 </div>
@@ -385,7 +395,7 @@ body{padding-bottom:0}
   <p>ゲームの時間は何分でもかまいません</p>
   <p>ポイントがもらえるのは1回だけ</p>
   <p>このキャンペーンでもらえる1000ポイントは、もらってから7日間だけ使えます</p>
-  <p>ポイントは、アサイベリー プラチナアイの初回のお買い物（定期コースの初回を含む）に使えます</p>
+  <p>ポイントは、ふくふく本舗の初回のお買い物（定期コースの初回を含む）に使えます</p>
   <p>本キャンペーンは、予告なく内容を変更、または終了することがあります。終了するときは、終了日をミエトレのサイトでお知らせします。終了日までに1日目のゲームをクリアした方は、7日目まで対象です</p>
 </div>
 </div>
@@ -405,7 +415,7 @@ const AGE={'20代以下':'20','30代':'30','40代':'40','50代':'50','60代以�
 const QS=new URLSearchParams(location.search);
 const TRACK_URL=location.origin+'/mm/track';
 const DEBUG=QS.get('mtr_debug')==='1';
-const VER='lp7pt-20261204';
+const VER='lp7pt-20261204b';
 // sid は LP 専用（mtrlp_sid）。バナーの番号は読まない・書かない。/banner/demo/ の下は社内テストの印（9909 で始まる）
 // 同じブラウザなら別の日も同じ番号：localStorage → 前の版の sessionStorage → 新しく作る。両方に書く（使えなければその回だけの番号）
 const SID=(function(){const t=/^\/banner\/demo\//.test(location.pathname),K='mtrlp_sid',ok=function(v){return /^\d{8}$/.test(v)&&(!t||/^9909/.test(v))};let x='';
@@ -467,6 +477,10 @@ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(e
 // 診断から来た印：from は英数字 8 文字まで、b は数字 8 桁のときだけ使う。無ければ空のまま
 const FROM=(function(){const q=new URLSearchParams(location.search),f=q.get('from')||'',b=q.get('b')||'',r=[];if(/^[A-Za-z0-9]{1,8}$/.test(f))r.push('from='+f);if(/^\d{8}$/.test(b))r.push('b='+b);return r.join(';')})();
 track('lp_view',FROM);sbarUpdate();
+// 一番上の動画：動きを減らす設定では自動で始めず、poster に戻す。押せば再生（音はもともと無い）
+const MV=$('#lpv');
+if(MV){if(RM()){MV.removeAttribute('autoplay');MV.autoplay=false;MV.pause();MV.load()}
+  MV.addEventListener('click',()=>{if(MV.paused){const q=MV.play();if(q&&q.catch)q.catch(function(){})}})}
 
 </script>
 </body>
