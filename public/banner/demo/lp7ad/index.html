@@ -145,7 +145,6 @@ body{padding-bottom:0}
 .cp .ptu b{color:var(--org);font-weight:900}
 /* 12/9：7日ログインボーナスの区画・値段の段の図（TASK-I16-20261209-002）。止まった見た目＝動きの終わり */
 .cp .lb{background:linear-gradient(180deg,#fff4cf 0%,#ffe39a 100%);padding-bottom:14px;border-bottom:1px solid #f0d08a;word-break:auto-phrase}
-.cp .lb [hidden]{display:none}
 .cp .lbbar{background:#14213d repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px);color:#ffd24a;font-size:18px;font-weight:900;text-align:center;padding:10px 12px;line-height:1.35}
 .cp .lb h1{margin:14px 16px 0;font-size:28px;font-weight:900;line-height:1.2;text-align:center;color:#c44a00;text-shadow:0 2px 0 #fff}
 .cp .lbsub{margin:6px 16px 0;text-align:center;font-size:16px;font-weight:800;color:var(--ink);line-height:1.3}
@@ -160,15 +159,17 @@ body{padding-bottom:0}
 .cp .lbt.d7 span{font-size:13px;color:#fff;text-shadow:0 1px 0 #b35a00}
 .cp .lbt.d7 img{width:38px;height:38px}
 .cp .lbt.d7 b{font-size:16px;font-weight:900;color:#a8160b;line-height:1;white-space:nowrap}
-.cp .lbd{margin:12px 16px 0;padding:10px 12px;background:#fff;border:2px solid #f2c45a;border-radius:12px;font-size:15px;font-weight:700;color:var(--sub);line-height:1.5;text-align:center}
-.cp .lbd b{color:var(--red);font-size:19px;font-weight:900}
-.cp .lbd0{font-size:17px;font-weight:900;color:var(--red)}
-.cp .lbr{margin-top:4px;font-size:13px}
 .cp .lb.run .lbt i{animation:lbStamp .45s cubic-bezier(.3,1.6,.6,1) backwards}
 .cp .lb.run .lbt:nth-child(2) i{animation-delay:.12s}.cp .lb.run .lbt:nth-child(3) i{animation-delay:.24s}.cp .lb.run .lbt:nth-child(4) i{animation-delay:.36s}
 .cp .lb.run .lbt:nth-child(5) i{animation-delay:.48s}.cp .lb.run .lbt:nth-child(6) i{animation-delay:.6s}
 .cp .lb.run .lbt.d7{animation:lbPop .6s cubic-bezier(.3,1.5,.6,1) .8s backwards}
 @keyframes lbStamp{0%{opacity:0;transform:scale(2) rotate(-12deg)}100%{opacity:1;transform:rotate(-12deg)}}
+/* 12/9 -007：締め切りの箱は 7日チャレンジの流れ（#s4）の「確認後」の行の下。流れになじむ落ち着いた形（白・細い枠・左寄せ）。日付の数字は太く */
+#s4 .lbd{padding:10px 12px;background:#fff;border:1px solid #f0dcc0;border-radius:10px;font-size:14px;font-weight:700;color:#6b6250;line-height:1.6}
+#s4 .lbd [hidden]{display:none}
+#s4 .lbd b{color:#1b2340;font-size:16px;font-weight:900}
+#s4 .lbd0{font-size:15px;font-weight:900;color:#1b2340}
+#s4 .lbr{margin-top:2px;font-size:13px}
 @keyframes lbPop{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:none}}
 /* 12/9 -005：動ける時は、区画が画面に入る前から動きの最初の姿（スタンプ・7 日目のマスが出る前）で待つ。.pre は JS が付け、動き出す時に外す */
 .cp .lb.pre .lbt i{opacity:0;transform:scale(2) rotate(-12deg)}
@@ -423,11 +424,6 @@ body{padding-bottom:0}
   <h1>7日ログインボーナス</h1>
   <p class="lbsub">毎日1回ゲームするだけで、<b><span class="lbn" id="lbn">1000</span>ポイント</b></p>
   <div class="lbg" id="lbg"><div class="lbt"><span>1日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>2日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>3日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>4日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>5日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>6日目</span><i aria-hidden="true"></i></div><div class="lbt d7"><span>7日目</span><img src="img/coin.webp" alt=""><b>1000pt</b></div></div>
-  <div class="lbd">
-   <p class="lbd0" id="lbd0">参加から21日間</p>
-   <div id="lbdj" hidden><p>今日参加すれば、最短 <b id="lbd7"></b> に達成</p><p>チャレンジできるのは <b id="lbd21"></b> まで（参加から21日間）</p></div>
-   <p class="lbr">途中で休んでも、21日の間ならやり直せます</p>
-  </div>
 </div>
 <!-- 順 2 -->
 <ol>
@@ -469,6 +465,11 @@ body{padding-bottom:0}
    <p class="d1n">アプリで最初のゲームをクリアした日が、1日目です</p>
   </div>
   <div class="day"><span>2日目から</span><div><b>ゲームだけ</b><small>1日1回クリア。1日でも休むと、1日目から数え直し</small></div></div><div class="day"><span>7日目</span><div><b>アプリの「記録」の画面を LINE で送る</b></div></div><div class="day"><span>そのあと</span><div><b>事務局が確認して、LINE でお返事</b><small>ふくふく本舗の会員登録をご案内します</small></div></div><div class="day"><span>確認後</span><div><b><img src="img/coin.webp" alt=""><u>1000ポイント</u></b><b>→ 初回のお買い物に</b></div></div>
+  <div class="lbd">
+   <p class="lbd0" id="lbd0">参加から21日間</p>
+   <div id="lbdj" hidden><p>今日参加すれば、最短 <b id="lbd7"></b> に達成</p><p>チャレンジできるのは <b id="lbd21"></b> まで（参加から21日間）</p></div>
+   <p class="lbr">途中で休んでも、21日の間ならやり直せます</p>
+  </div>
  </div>
 </section>
 <!-- 順 6 -->
