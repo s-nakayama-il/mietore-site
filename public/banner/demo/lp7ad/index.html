@@ -143,18 +143,6 @@ body{padding-bottom:0}
 .lpv video{display:block;width:100%;height:100%;object-fit:cover;background:#fdfdfd}
 /* 広告の版（TASK-I16-20261207-001） */
 .cp .ptu b{color:var(--org);font-weight:900}
-.cp .vcard{margin:8px 16px 6px;text-align:center}
-.cp .vbtn{font:inherit;display:inline-flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}
-.cp .vpo{position:relative;display:block;width:min(48vw,190px);aspect-ratio:9/16;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.18);background:#eef1f0}
-.cp .vpo img{display:block;width:100%;height:100%;object-fit:cover}
-.cp .vpo i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(0,0,0,.58);color:#fff;font-style:normal;font-size:26px;line-height:60px;text-align:center;padding-left:5px}
-.cp .vlb{font-size:16px;font-weight:900;color:var(--green);text-decoration:underline;text-underline-offset:3px}
-.vfull{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center}
-.vfull[hidden]{display:none}
-.vfull video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.vfull .vx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#17201e;font-size:26px;font-weight:900;line-height:46px;padding:0;cursor:pointer;font-family:inherit}
-.vfull.end .vx{top:50%;right:50%;width:84px;height:84px;margin:-42px -42px 0 0;font-size:42px;line-height:84px;box-shadow:0 0 0 6px rgba(255,255,255,.3)}
-.vfull .vx:focus-visible,.cp .vbtn:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
 /* 12/9：7日ログインボーナスの区画・値段の段の図（TASK-I16-20261209-002）。止まった見た目＝動きの終わり */
 .cp .lb{background:linear-gradient(180deg,#fff4cf 0%,#ffe39a 100%);padding-bottom:14px;border-bottom:1px solid #f0d08a;word-break:auto-phrase}
 .cp .lb [hidden]{display:none}
@@ -182,6 +170,9 @@ body{padding-bottom:0}
 .cp .lb.run .lbt.d7{animation:lbPop .6s cubic-bezier(.3,1.5,.6,1) .8s backwards}
 @keyframes lbStamp{0%{opacity:0;transform:scale(2) rotate(-12deg)}100%{opacity:1;transform:rotate(-12deg)}}
 @keyframes lbPop{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:none}}
+/* 12/9 -005：動ける時は、区画が画面に入る前から動きの最初の姿（スタンプ・7 日目のマスが出る前）で待つ。.pre は JS が付け、動き出す時に外す */
+.cp .lb.pre .lbt i{opacity:0;transform:scale(2) rotate(-12deg)}
+.cp .lb.pre .lbt.d7{opacity:0;transform:scale(.5)}
 .cp .lad{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;margin-top:10px;padding:10px 12px 12px;background:#fff;border:2px solid #f0dcc0;border-radius:10px;font-weight:700;color:var(--sub)}
 .cp .lad p{grid-column:1/-1}
 .cp .lad0{font-size:15px;font-weight:900;color:var(--ink);line-height:1.4}
@@ -443,8 +434,6 @@ body{padding-bottom:0}
   <li><span class="n">2</span><div>7日つづいたら、アプリの「記録」の画面を <b class="org nw">LINE で送る</b></div></li>
   <li><span class="n">3</span><div>事務局が確かめて、ふくふくポイント <b class="org nw">1000ポイント</b>をお付けします</div></li>
 </ol>
-<!-- 動画のカード（広告の版だけ。押した時だけ動画を読み、画面いっぱいで流す） -->
-<div class="vcard"><button type="button" class="vbtn" id="vbtn"><span class="vpo"><img src="img/lp_top_poster_20261204.webp" alt="" loading="lazy"><i aria-hidden="true">▶</i></span><span class="vlb">▶ 15秒の動画で見る（音なし）</span></button></div>
 <!-- 新しい区画：ポイントの使い道（ポイント値引きの版だけ） -->
 <div class="use">
   <h2><img src="img/coin.webp" alt="">1000ポイントの使い道</h2>
@@ -504,7 +493,6 @@ body{padding-bottom:0}
   <p class="sm lpsm">下の「7日チャレンジの流れ」へ進みます</p>
 </div>
 <div class="toast" id="toast" hidden></div></div>
-<div class="vfull" id="vfull" hidden><video id="vmov" muted playsinline preload="none"></video><button type="button" class="vx" id="vx" aria-label="閉じる">×</button></div>
 <script>
 
 // ===== LP（試作 2026-11-17・-005／-006）。ボタンと年代の動き =====
@@ -574,24 +562,17 @@ addEventListener('pageshow',e=>{if(e.persisted)TOAST.style.display='none'});
 // 広告から来た印：utm_source・utm_campaign・utm_content（英数字と -_ だけ、各 32 文字まで）。無ければ空のまま
 const UTM=(function(){const q=new URLSearchParams(location.search),r=[];[['utm_source','src'],['utm_campaign','cmp'],['utm_content','cnt']].forEach(function(k){const v=q.get(k[0])||'';if(/^[A-Za-z0-9_-]{1,32}$/.test(v))r.push(k[1]+'='+v)});return r.join(';')})();
 track('lp_view',UTM);sbarUpdate();
-// 動画のカード：押した時だけ動画を読み、画面いっぱいで流す（音なし・くり返さない）。終わったら閉じるボタンを真ん中に。閉じると同じ場所へ
-const VB=$('#vbtn'),VF=$('#vfull'),VM=$('#vmov'),VX=$('#vx');let vY=0;
-VB.addEventListener('click',()=>{track('lp_cta','video');vY=scrollY;
-  if(!VM.querySelector('source')){VM.innerHTML='<source src="img/lp_top_20261204.webm" type="video/webm"><source src="img/lp_top_20261204.mp4" type="video/mp4">';VM.load()}
-  VM.muted=true;VF.classList.remove('end');VF.hidden=false;document.documentElement.style.overflow='hidden';
-  try{VM.currentTime=0}catch(e){}
-  const q=VM.play();if(q&&q.catch)q.catch(function(){})});
-VM.addEventListener('ended',()=>VF.classList.add('end'));
-VX.addEventListener('click',()=>{VM.pause();VF.hidden=true;document.documentElement.style.overflow='';window.scrollTo(0,vY);try{VB.focus({preventScroll:true})}catch(e){}});
 // 7日ログインボーナス（TASK-I16-20261209-002）。締め切りの日は日本時間で、ページを開いた日を参加の日（1 日目）とみなす。7 日目＝最短、21 日目＝最後の日
 function adDates(ms){const t=new Date(ms+9*36e5),y=t.getUTCFullYear(),m=t.getUTCMonth(),d=t.getUTCDate();
   const f=n=>{const x=new Date(Date.UTC(y,m,d+n-1));return (x.getUTCMonth()+1)+'月'+x.getUTCDate()+'日'};return [f(7),f(21)]}
 (function(){const D=adDates(Date.now());$('#lbd7').textContent=D[0];$('#lbd21').textContent=D[1];$('#lbd0').hidden=true;$('#lbdj').hidden=false})();
-// マスが画面に入った時に 1 回だけ動かす（1〜6 日目のスタンプが順に押され、7 日目が出て、1000 が数え上がる）。動きを減らす設定では動かさない。終わりは止まった見た目と同じ
+// 1000 の行が画面に入ったら 1 回だけ動かす（1〜6 日目のスタンプが順に押され、7 日目が出て、1000 が数え上がる）。動きを減らす設定では動かさない。終わりは止まった見た目と同じ
+// 12/9 -005：動ける時は、区画が画面に入る前から動きの最初の姿（0・スタンプ無し・7 日目のマス無し）で待つ。出来上がった姿を動く前に見せない
 const LB=$('#lb'),LBN=$('#lbn');
-function lbRun(){if(RM())return;LB.classList.add('run');const t0=performance.now(),T=1200;
+function lbRun(){if(RM())return;LB.classList.add('run');LB.classList.remove('pre');const t0=performance.now(),T=1200;
   (function f(t){const k=Math.min(1,Math.max(0,(t-t0)/T));LBN.textContent=String(Math.round(1000*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)}
-if('IntersectionObserver' in window){const lio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lio.disconnect();lbRun()}},{threshold:.6});lio.observe($('#lbg'))}
+if('IntersectionObserver' in window&&!RM()){LB.classList.add('pre');LBN.textContent='0';
+  const lio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lio.disconnect();lbRun()}},{threshold:0});lio.observe(LBN)}
 
 // ===== 診断（広告の版・TASK-I16-20261207-001）。h.html から写した所は、h.html と同じ言葉・絵・正解・時間 =====
 const DX=$('#dx'),root=$('#root');
@@ -694,8 +675,7 @@ function result(){
   const watchBox=M==='g'
    ?`<div class="ew"><div class="ewh"><img src="img/training_watch.gif" alt="同じ模様が2つずつ消えていく動き"><p>さっき ながめた模様が、<br>ミエトレのトレーニングです</p></div>
      <p class="ewr">${firstX?'✕だった「'+firstX+'」も、<br>1日3分の練習で':'見えている今を、1日3分で保つ'}</p></div>`
-   :`<div class="dw"><span class="dwl">ミエるトレーニング、略して ミエトレ</span>
-     <p class="wh loop"><span>1万人が使うアプリで、毎日やっている目のトレーニングです</span><span>ノーベル物理学賞の学者の名前がついた「ガボール模様」を使っています</span><span>ルールに沿いながら、じっくり見てペアを消す</span><span>1年以上、毎日つづけている人も大勢います</span><span>このページで見慣れてきたら、アプリでお試しを</span></p>
+   :`<div class="dw"><p class="wh loop"><span>1万人が使うアプリで、毎日やっている目のトレーニングです</span><span>ノーベル物理学賞の学者の名前がついた「ガボール模様」を使っています</span><span>ルールに沿いながら、じっくり見てペアを消す</span><span>1年以上、毎日つづけている人も大勢います</span><span>このページで見慣れてきたら、アプリでお試しを</span></p>
      <span class="okl">毎日ちょっとずつが最強</span>
      <div class="wfig"><img src="img/training_watch.gif" alt="同じ模様が2つずつ消えていく動き"></div>
      <p class="wl">アプリでは、これを1日3分</p></div>`;
