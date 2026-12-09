@@ -407,6 +407,7 @@ body{padding-bottom:0}
 #dx .q1w{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:12px;background:#e9f0ee}
 #dx .q1w .pop{width:min(94vw,calc((100vh - 24px) * 9 / 16));width:min(94vw,calc((100svh - 24px) * 9 / 16));max-height:none}
 #dx .q1w .opt{min-height:0;white-space:nowrap}
+#dx .rec .hd img.ic{width:56px;border-radius:12px}
 
 </style>
 </head>
@@ -418,7 +419,7 @@ body{padding-bottom:0}
 <!-- 順 1 -->
 <div class="cp" id="s1">
 <div class="lb" id="lb">
-  <p class="lbbar">ちょっと待って！ アプリを入れる前に</p>
+  <p class="lbbar">チェックをやり切ったあなただけ、特別に</p>
   <h1>7日ログインボーナス</h1>
   <p class="lbsub">毎日1回ゲームするだけで、<b><span class="lbn" id="lbn">1000</span>ポイント</b></p>
   <div class="lbg" id="lbg"><div class="lbt"><span>1日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>2日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>3日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>4日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>5日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>6日目</span><i aria-hidden="true"></i></div><div class="lbt d7"><span>7日目</span><img src="img/coin.webp" alt=""><b>1000pt</b></div></div>
@@ -692,9 +693,7 @@ function result(){
    </div>
    <p class="res1">${anyX?'✕の見分けは、目がつかれた日に出やすい所です。':A1&&!rec.q1.ok?'いちばんうすい「2」は、<br>見えにくかったようです。<br>しま模様と模様さがしは、<br>よく見えています。':'今は、どれもよく見えています。'}</p>
    <div class="care">${EYE}<p>見えているうちに、<br>はじめる目のケア</p></div>
-   <div class="rec"><div class="hd"><img src="img/fukuta_good.png" alt=""><p>ミエトレ（無料アプリ）</p></div>
-    <p class="txt">今の模様の見分けを、1日3分。ゲームしながら続けられます。</p>
-    <div class="shot"><img src="img/shot_play.webp" alt="ミエトレのアプリの画面"></div></div>
+   <div class="rec"><div class="hd"><img class="ic" src="img/icon.png" alt=""><p>ミエトレ（無料アプリ）</p></div></div>
    ${watchBox}
    <p class="fine">このチェックは見え方の目安です。<br>医師による診断ではありません。</p>`,null,null,'a',at-1);
   $('#b2').appendChild(canvas2(rec.q2.n,true));
