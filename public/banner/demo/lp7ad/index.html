@@ -8,7 +8,7 @@
 <!--
   TikTok 動画の飛び先 LP「7日チャレンジ」の試作（2026-11-17・TASK-I16-20261117-001〜005）。make_lp.py が作る。手で直さない。
   順 1・2・3・6 は 10/13 の説明ページ、順 5 は本番の診断ページ H の見学の画面から写した。順 4 は新しく書いた。
-  実機用（社内確認・広告の版）：/banner/demo/lp7ad/。案 I の 1 問目 → h.html の 2・3 問目 → 結果 → すぐ下に 7日チャレンジ（TASK-I16-20261207-001）。② で LINE（@543twrrj）へ本当に進む・記録は /mm/track へ送る（v=lp7ad-20261207・sid は mtrlp_sid・ここでは 9909 で始まる社内テストの印）・Clarity は入れていない。広告にはつながない。
+  実機用（社内確認・広告の版）：/banner/demo/lp7ad/。案 I の 1 問目 → h.html の 2・3 問目 → 結果 → すぐ下に 7日チャレンジ（TASK-I16-20261207-001）。② で LINE（@543twrrj）へ本当に進む・記録は /mm/track へ送る（v=lp7ad-20261209・sid は mtrlp_sid・ここでは 9909 で始まる社内テストの印）・Clarity は入れていない。広告にはつながない。
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -155,6 +155,47 @@ body{padding-bottom:0}
 .vfull .vx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#17201e;font-size:26px;font-weight:900;line-height:46px;padding:0;cursor:pointer;font-family:inherit}
 .vfull.end .vx{top:50%;right:50%;width:84px;height:84px;margin:-42px -42px 0 0;font-size:42px;line-height:84px;box-shadow:0 0 0 6px rgba(255,255,255,.3)}
 .vfull .vx:focus-visible,.cp .vbtn:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+/* 12/9：7日ログインボーナスの区画・値段の段の図（TASK-I16-20261209-002）。止まった見た目＝動きの終わり */
+.cp .lb{background:linear-gradient(180deg,#fff4cf 0%,#ffe39a 100%);padding-bottom:14px;border-bottom:1px solid #f0d08a;word-break:auto-phrase}
+.cp .lb [hidden]{display:none}
+.cp .lbbar{background:#14213d repeating-linear-gradient(-45deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px);color:#ffd24a;font-size:18px;font-weight:900;text-align:center;padding:10px 12px;line-height:1.35}
+.cp .lb h1{margin:14px 16px 0;font-size:28px;font-weight:900;line-height:1.2;text-align:center;color:#c44a00;text-shadow:0 2px 0 #fff}
+.cp .lbsub{margin:6px 16px 0;text-align:center;font-size:16px;font-weight:800;color:var(--ink);line-height:1.3}
+.cp .lbsub b{display:block;color:var(--red);font-size:22px;font-weight:900;line-height:1.05;margin-top:2px}
+.cp .lbn{font-size:60px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cp .lbg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.8fr);gap:4px;align-items:end;margin:12px 12px 0}
+.cp .lbt{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:2px solid #f2c45a;border-radius:9px;padding:4px 0 6px;text-align:center}
+.cp .lbt span{font-size:11px;font-weight:900;color:#9a6200;line-height:1.2;white-space:nowrap;letter-spacing:-.04em}
+.cp .lbt i{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #e9573f;background:#fff0ec;color:#e9573f;font-style:normal;font-size:13px;line-height:22px;transform:rotate(-12deg)}
+.cp .lbt i::before{content:"★"}
+.cp .lbt.d7{padding:6px 0 7px;background:linear-gradient(180deg,#ffd24a,#f5a000);border-color:#e07800;box-shadow:0 0 0 3px #fff3c2,0 4px 10px rgba(224,120,0,.35)}
+.cp .lbt.d7 span{font-size:13px;color:#fff;text-shadow:0 1px 0 #b35a00}
+.cp .lbt.d7 img{width:38px;height:38px}
+.cp .lbt.d7 b{font-size:16px;font-weight:900;color:#a8160b;line-height:1;white-space:nowrap}
+.cp .lbd{margin:12px 16px 0;padding:10px 12px;background:#fff;border:2px solid #f2c45a;border-radius:12px;font-size:15px;font-weight:700;color:var(--sub);line-height:1.5;text-align:center}
+.cp .lbd b{color:var(--red);font-size:19px;font-weight:900}
+.cp .lbd0{font-size:17px;font-weight:900;color:var(--red)}
+.cp .lbr{margin-top:4px;font-size:13px}
+.cp .lb.run .lbt i{animation:lbStamp .45s cubic-bezier(.3,1.6,.6,1) backwards}
+.cp .lb.run .lbt:nth-child(2) i{animation-delay:.12s}.cp .lb.run .lbt:nth-child(3) i{animation-delay:.24s}.cp .lb.run .lbt:nth-child(4) i{animation-delay:.36s}
+.cp .lb.run .lbt:nth-child(5) i{animation-delay:.48s}.cp .lb.run .lbt:nth-child(6) i{animation-delay:.6s}
+.cp .lb.run .lbt.d7{animation:lbPop .6s cubic-bezier(.3,1.5,.6,1) .8s backwards}
+@keyframes lbStamp{0%{opacity:0;transform:scale(2) rotate(-12deg)}100%{opacity:1;transform:rotate(-12deg)}}
+@keyframes lbPop{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:none}}
+.cp .lad{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;margin-top:10px;padding:10px 12px 12px;background:#fff;border:2px solid #f0dcc0;border-radius:10px;font-weight:700;color:var(--sub)}
+.cp .lad p{grid-column:1/-1}
+.cp .lad0{font-size:15px;font-weight:900;color:var(--ink);line-height:1.4}
+.cp .lad .l1{grid-column:1;grid-row:2;margin-top:6px;font-size:15px;line-height:1.5}
+.cp .lad .l2{grid-column:1;grid-row:3;font-size:15px;line-height:1.5}
+.cp .lad s{font-size:17px;font-weight:900;color:var(--sub);text-decoration-color:var(--red);text-decoration-thickness:2px}
+.cp .lad i{font-style:normal;font-weight:900;color:var(--org)}
+.cp .lad .off7{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;align-items:center;justify-content:center;width:86px;height:86px;border-radius:50%;background:var(--red);color:#fff;font-size:17px;font-weight:900;line-height:1.1;transform:rotate(8deg);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--red)}
+.cp .lad .off7 span{display:block;font-size:25px}
+.cp .lad .l3{margin-top:4px;font-size:16px;color:var(--ink);line-height:1.45}
+.cp .lad .l3 b.org{color:var(--org);font-weight:900}
+.cp .lad .l3 b.red{color:var(--red);font-size:34px;font-weight:900;letter-spacing:-.01em}
+.cp .lad9{margin-top:6px;text-align:center;font-size:16px;font-weight:900;color:var(--org);line-height:1.4}
+@media (prefers-reduced-motion:reduce){.cp .lb.run .lbt i,.cp .lb.run .lbt.d7{animation:none}}
 /* ---- 診断（広告の版）：h.html の見た目を #dx の中だけに ---- */
 #dx{--ink:#17201e;--sub:#4a4f4e;--band:#f5a000;--band-t:#c26a00;--green:#15913f;--green-d:#0e6e2f;--ok:#15913f;--ng:#d9302f;--line:#d9dedd;--teal:#0f7a74;color-scheme:light}
 #dx *{box-sizing:border-box}
@@ -385,19 +426,20 @@ body{padding-bottom:0}
 <div id="adc" hidden>
 <!-- 順 1 -->
 <div class="cp" id="s1">
-<div class="top">
-  <img src="img/symbol_page.webp" alt="カプセルを持つふく多">
-  <div>
-    <span class="pill">7日チャレンジ</span>
-    <span class="pill only">初回購入の方限定</span>
-    <h1>この見え方、<br>毎日のゲームで確かめよう</h1>
-    <p class="ptu">ミエトレを7日つづけると、ふくふく本舗の <b>1000ポイント</b></p>
+<div class="lb" id="lb">
+  <p class="lbbar">ちょっと待って！ アプリを入れる前に</p>
+  <h1>7日ログインボーナス</h1>
+  <p class="lbsub">毎日1回ゲームするだけで、<b><span class="lbn" id="lbn">1000</span>ポイント</b></p>
+  <div class="lbg" id="lbg"><div class="lbt"><span>1日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>2日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>3日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>4日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>5日目</span><i aria-hidden="true"></i></div><div class="lbt"><span>6日目</span><i aria-hidden="true"></i></div><div class="lbt d7"><span>7日目</span><img src="img/coin.webp" alt=""><b>1000pt</b></div></div>
+  <div class="lbd">
+   <p class="lbd0" id="lbd0">参加から21日間</p>
+   <div id="lbdj" hidden><p>今日参加すれば、最短 <b id="lbd7"></b> に達成</p><p>チャレンジできるのは <b id="lbd21"></b> まで（参加から21日間）</p></div>
+   <p class="lbr">途中で休んでも、21日の間ならやり直せます</p>
   </div>
 </div>
 <!-- 順 2 -->
 <ol>
-  <li><span class="n">1</span><div>まずは今日、アプリのゲームを<b class="nw">1回クリア</b>。<span class="nw">1日1回、<b class="org">7日つづける</b></span>
-    <div class="st"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i></div></div></li>
+  <li><span class="n">1</span><div>まずは今日、アプリのゲームを<b class="nw">1回クリア</b>。<span class="nw">1日1回、<b class="org">7日つづける</b></span></div></li>
   <li><span class="n">2</span><div>7日つづいたら、アプリの「記録」の画面を <b class="org nw">LINE で送る</b></div></li>
   <li><span class="n">3</span><div>事務局が確かめて、ふくふくポイント <b class="org nw">1000ポイント</b>をお付けします</div></li>
 </ol>
@@ -407,7 +449,14 @@ body{padding-bottom:0}
 <div class="use">
   <h2><img src="img/coin.webp" alt="">1000ポイントの使い道</h2>
   <p class="ub">ふくふく本舗の、<b>初回のお買い物</b>なら、どの商品にも使えます</p>
-  <p class="ue">たとえば、アサイベリー プラチナアイ。定価 5,280円（税込）が、定期なら半額の <b class="nw">2,640円</b>。さらに <b class="org nw">1000ポイント</b>で、初回 <b class="red nw">1,640円</b>に</p>
+  <div class="lad">
+   <p class="lad0">たとえば、アサイベリー プラチナアイ</p>
+   <b class="off7"><span>約7割</span>引き</b>
+   <p class="l1">定価 <s>5,280円</s>（税込）</p>
+   <p class="l2"><i aria-hidden="true">↓</i> 定期なら半額 <s>2,640円</s></p>
+   <p class="l3"><i aria-hidden="true">↓</i> さらに <b class="org nw">1000ポイント</b>引きで <span class="nw">初回 <b class="red">1,640円</b></span></p>
+   <p class="lad9">定期で半額、<span class="nw">さらに1000ポイント引き！？</span></p>
+  </div>
   <p class="us">定期コースの初回にも使えます</p>
   <p class="us">送料無料</p>
 </div>
@@ -437,6 +486,7 @@ body{padding-bottom:0}
 <div class="note">
   <h2>ご注意</h2>
   <p class="who">ふくふく本舗で一度もお買い物をしたことがない方だけが対象です</p>
+  <p>LINE の友だち登録をした日を1日目として、21日目までに7日つづけて、「記録」の画面を送った方が対象です</p>
   <p>ポイントを使うときに、ふくふく本舗の会員登録が必要です</p>
   <p>1日でも休むと、1日目から数え直し</p>
   <p>ゲームの時間は何分でもかまいません</p>
@@ -464,7 +514,7 @@ const AGE={'20代以下':'20','30代':'30','40代':'40','50代':'50','60代以�
 const QS=new URLSearchParams(location.search);
 const TRACK_URL=location.origin+'/mm/track';
 const DEBUG=QS.get('mtr_debug')==='1';
-const VER='lp7ad-20261207';
+const VER='lp7ad-20261209';
 // sid は LP 専用（mtrlp_sid）。バナーの番号は読まない・書かない。/banner/demo/ の下は社内テストの印（9909 で始まる）
 // 同じブラウザなら別の日も同じ番号：localStorage → 前の版の sessionStorage → 新しく作る。両方に書く（使えなければその回だけの番号）
 const SID=(function(){const t=/^\/banner\/demo\//.test(location.pathname),K='mtrlp_sid',ok=function(v){return /^\d{8}$/.test(v)&&(!t||/^9909/.test(v))};let x='';
@@ -533,6 +583,15 @@ VB.addEventListener('click',()=>{track('lp_cta','video');vY=scrollY;
   const q=VM.play();if(q&&q.catch)q.catch(function(){})});
 VM.addEventListener('ended',()=>VF.classList.add('end'));
 VX.addEventListener('click',()=>{VM.pause();VF.hidden=true;document.documentElement.style.overflow='';window.scrollTo(0,vY);try{VB.focus({preventScroll:true})}catch(e){}});
+// 7日ログインボーナス（TASK-I16-20261209-002）。締め切りの日は日本時間で、ページを開いた日を参加の日（1 日目）とみなす。7 日目＝最短、21 日目＝最後の日
+function adDates(ms){const t=new Date(ms+9*36e5),y=t.getUTCFullYear(),m=t.getUTCMonth(),d=t.getUTCDate();
+  const f=n=>{const x=new Date(Date.UTC(y,m,d+n-1));return (x.getUTCMonth()+1)+'月'+x.getUTCDate()+'日'};return [f(7),f(21)]}
+(function(){const D=adDates(Date.now());$('#lbd7').textContent=D[0];$('#lbd21').textContent=D[1];$('#lbd0').hidden=true;$('#lbdj').hidden=false})();
+// マスが画面に入った時に 1 回だけ動かす（1〜6 日目のスタンプが順に押され、7 日目が出て、1000 が数え上がる）。動きを減らす設定では動かさない。終わりは止まった見た目と同じ
+const LB=$('#lb'),LBN=$('#lbn');
+function lbRun(){if(RM())return;LB.classList.add('run');const t0=performance.now(),T=1200;
+  (function f(t){const k=Math.min(1,Math.max(0,(t-t0)/T));LBN.textContent=String(Math.round(1000*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)}
+if('IntersectionObserver' in window){const lio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lio.disconnect();lbRun()}},{threshold:.6});lio.observe($('#lbg'))}
 
 // ===== 診断（広告の版・TASK-I16-20261207-001）。h.html から写した所は、h.html と同じ言葉・絵・正解・時間 =====
 const DX=$('#dx'),root=$('#root');
