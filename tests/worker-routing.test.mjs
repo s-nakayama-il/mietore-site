@@ -213,3 +213,123 @@ test('関数へ渡す context: next() が ASSETS.fetch を呼び、functionPath�
   context.waitUntil(Promise.resolve());
   assert.equal(waited, 1);
 });
+
+// /app を押した記録 store_click（TASK-I16-20261210-003）
+const LP7AD_IOS = 'https://apps.apple.com/app/apple-store/id6738352362?pt=126888813&ct=lp7ad&mt=8';
+const LP7AD_PLAY = 'https://play.google.com/store/apps/details?id=com.ilinksnet.gabor&hl=ja&referrer=utm_source%3Dexit_banner%26utm_campaign%3Dlp7ad';
+
+// waitUntil に渡された promise を集める ctx。待ってから D1 に書かれた行を見る
+function waitCtx() {
+  const waits = [];
+  return { waits, ctx: { waitUntil: (p) => { waits.push(p); }, passThroughOnException() {} } };
+}
+
+async function appClick(path, ua, { env, method = 'GET' } = {}) {
+  const made = env ? { env, db: null } : makeEnv();
+  const { waits, ctx: c } = waitCtx();
+  const headers = ua ? { 'user-agent': ua } : {};
+  const res = await worker.fetch(req(path, { method, headers }), made.env, c);
+  return { res, waits, db: made.db };
+}
+
+test('/app?c=lp7ad は機種でストアへ（302）、events に store_click を 1 行書く', async () => {
+  for (const [ua, loc, os] of [[UA_IPHONE, LP7AD_IOS, 'iOS'], [UA_IPAD, LP7AD_IOS, 'iOS'], [UA_ANDROID, LP7AD_PLAY, 'Android'], [UA_PC, DOWNLOAD, 'PC'], [null, DOWNLOAD, 'PC']]) {
+    const { res, waits, db } = await appClick('/app?c=lp7ad', ua);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), loc);
+    assert.equal(waits.length, 1);
+    await Promise.all(waits);
+    assert.equal(db.length, 1);
+    assert.equal(db[0].kind, 'run');
+    assert.match(db[0].sql, /^INSERT INTO events \(received_at, ts, sid, event, param, url, os, v, ua_family, ua, asn, as_org, region, city, postal, model, os_version, country\)/);
+    const b = db[0].binds;
+    assert.equal(b.length, 18);
+    assert.match(b[0], /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/); // received_at は track.ts と同じ形
+    assert.match(b[2], /^app-[0-9a-f]{8}$/); // s が無いときの sid
+    assert.equal(b[3], 'store_click');
+    assert.equal(b[4], 'lp7ad');
+    assert.equal(b[5], 'https://mietore.site/app?c=lp7ad');
+    assert.equal(b[6], os);
+    assert.equal(b[7], 'app-redirect');
+    assert.equal(b[9], ua ?? null);
+  }
+});
+
+test('/app の記録: sid は s=数字 8 桁ならそれ、ほかは app-＋16 進 8 文字（押すたびに違う）。param は表から引いた入口の名前', async () => {
+  const one = await appClick('/app?c=lp7ad&s=12345678', UA_IPHONE);
+  await Promise.all(one.waits);
+  assert.equal(one.db[0].binds[2], '12345678');
+  const sids = [];
+  for (const s of ['', '1234567', '123456789', 'abcdefgh', '9909abcd', '%E3%81%82']) {
+    const r = await appClick(`/app?c=lp7ad&s=${s}`, UA_IPHONE);
+    await Promise.all(r.waits);
+    assert.match(r.db[0].binds[2], /^app-[0-9a-f]{8}$/, s);
+    sids.push(r.db[0].binds[2]);
+  }
+  assert.equal(new Set(sids).size, sids.length);
+  for (const [path, param] of [['/app', 'exit_banner_app'], ['/app?c=lp7_demo', 'lp7_demo'], ['/app?c=nope', 'exit_banner_app'], ['/app?c=%3Cscript%3E', 'exit_banner_app']]) {
+    const r = await appClick(path, UA_ANDROID);
+    await Promise.all(r.waits);
+    assert.equal(r.db[0].binds[4], param, path);
+  }
+  // LINE の中の UA は ua_family=line
+  const line = await appClick('/app?c=lp7ad', UA_IPHONE + ' Line/14.20.0');
+  await Promise.all(line.waits);
+  assert.equal(line.db[0].binds[8], 'line');
+});
+
+test('/app の記録は GET だけ（HEAD・POST は今どおり 302 で、書かない）', async () => {
+  for (const method of ['HEAD', 'POST']) {
+    const { res, waits, db } = await appClick('/app?c=lp7ad', UA_IPHONE, { method });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), LP7AD_IOS);
+    await Promise.all(waits);
+    assert.equal(db.length, 0, method);
+  }
+});
+
+test('/app は記録が書けなくても飛ぶ（D1 の失敗・D1 なし・prepare の例外・終わらない書き込み）', async () => {
+  // 18 列が失敗 → 9 列で入れ直す。9 列も失敗しても promise は resolve する
+  const tried = [];
+  const failing = {
+    ASSETS: { fetch: async () => new Response('assets', { status: ASSETS_STATUS }) },
+    DB: { prepare: () => ({ bind: (...binds) => ({ run: async () => { tried.push(binds.length); throw new Error('D1_ERROR'); } }) }) },
+  };
+  const f = await appClick('/app?c=lp7ad', UA_IPHONE, { env: failing });
+  assert.equal(f.res.status, 302);
+  assert.equal(f.res.headers.get('location'), LP7AD_IOS);
+  await Promise.all(f.waits);
+  assert.deepEqual(tried, [18, 9]);
+
+  // 9 列だけ通る D1（列の足りない D1）
+  const nine = [];
+  const old = {
+    ASSETS: failing.ASSETS,
+    DB: { prepare: () => ({ bind: (...binds) => ({ run: async () => { if (binds.length !== 9) throw new Error('no such column'); nine.push(binds); return { success: true }; } }) }) },
+  };
+  const o = await appClick('/app?c=lp7ad', UA_ANDROID, { env: old });
+  await Promise.all(o.waits);
+  assert.equal(o.res.headers.get('location'), LP7AD_PLAY);
+  assert.equal(nine.length, 1);
+  assert.equal(nine[0][3], 'store_click');
+
+  // D1 なし・prepare が投げる
+  for (const env of [{ ASSETS: failing.ASSETS }, { ASSETS: failing.ASSETS, DB: { prepare: () => { throw new Error('boom'); } } }]) {
+    const r = await appClick('/app?c=lp7ad', UA_IPHONE, { env });
+    assert.equal(r.res.status, 302);
+    assert.equal(r.res.headers.get('location'), LP7AD_IOS);
+    await Promise.all(r.waits);
+  }
+
+  // waitUntil が無い ctx でも飛ぶ
+  const noWait = await worker.fetch(req('/app?c=lp7ad', { headers: { 'user-agent': UA_IPHONE } }), makeEnv().env, {});
+  assert.equal(noWait.status, 302);
+  assert.equal(noWait.headers.get('location'), LP7AD_IOS);
+
+  // 書き込みが終わらなくても 302 を先に返す（待たせない）
+  const hang = { ASSETS: failing.ASSETS, DB: { prepare: () => ({ bind: () => ({ run: () => new Promise(() => {}) }) }) } };
+  const h = await appClick('/app?c=lp7ad', UA_IPHONE, { env: hang });
+  assert.equal(h.res.status, 302);
+  assert.equal(h.res.headers.get('location'), LP7AD_IOS);
+  assert.equal(h.waits.length, 1);
+});

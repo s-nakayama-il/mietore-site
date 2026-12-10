@@ -11,6 +11,7 @@
 ## デプロイ
 Cloudflare Workers（static assets・GitHub連携の Workers Builds）。`main` → 本番。
 `wrangler.toml` の `main`（`src/worker.ts`）が入口で、`[assets]`（`./dist`）が静的ファイル、`/app`・`/mm/track`・`/mm/stats` は `functions/` の3ファイルをそのまま呼ぶ（Pages へ戻せるよう、関数側は無改変）。
+`/app?c=<入口>`（`lp7_demo`・`lp7ad`。表は `src/lib/store.ts`）は、GET のときストアへ 302 で飛ばしつつ、裏で（`waitUntil`）`events` に `event=store_click`・`param=<入口>`・`v=app-redirect`・sid は `s=<数字8桁>` か `app-<16進8文字>` を 1 行書く。書けなくても飛ぶ（TASK-I16-20261210-003）。
 設定手順は docs/superpowers/specs/2026-08-21-mietore-site-design.md §6 と本README末尾「Cloudflare初期設定」。Pages へ戻す場合は「Pages へ戻す手順」。
 
 ## /mm メルマガ即スタート版
